@@ -59,9 +59,6 @@ func main() {
 	root.InitDefaultHelpFlag()
 	root.InitDefaultVersionFlag()
 	root.InitDefaultHelpCmd()
-	if f := root.Flags().Lookup("help"); f != nil {
-		f.Usage = "显示帮助信息"
-	}
 	if f := root.Flags().Lookup("version"); f != nil {
 		f.Usage = "显示版本号"
 	}
@@ -69,9 +66,21 @@ func main() {
 		helpCmd.Short = "查看命令帮助"
 		helpCmd.Long = "查看任意命令的详细帮助信息。"
 	}
+	localizeHelpFlags(root)
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
+	}
+}
+
+// localizeHelpFlags replaces cobra's English "help for X" usage on every command.
+func localizeHelpFlags(cmd *cobra.Command) {
+	cmd.InitDefaultHelpFlag()
+	if f := cmd.Flags().Lookup("help"); f != nil {
+		f.Usage = "显示帮助信息"
+	}
+	for _, sub := range cmd.Commands() {
+		localizeHelpFlags(sub)
 	}
 }
