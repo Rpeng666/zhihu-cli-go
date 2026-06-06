@@ -72,10 +72,10 @@ func (c *Client) createContentDraft(action string) (string, error) {
 		} `json:"data"`
 	}
 	if err := c.post(config.ContentDraftsURL, map[string]string{"action": action}, &resp); err != nil {
-		return "", fmt.Errorf("create draft: %w", err)
+		return "", fmt.Errorf("创建草稿失败: %w", err)
 	}
 	if resp.Data.ContentID == "" {
-		return "", fmt.Errorf("draft created but no content_id returned")
+		return "", fmt.Errorf("草稿创建成功但未返回 content_id")
 	}
 	return resp.Data.ContentID, nil
 }
@@ -97,9 +97,9 @@ func (c *Client) contentPublish(payload map[string]any) (map[string]any, error) 
 	if resp.Code != 0 {
 		msg := resp.Message
 		if msg == "" {
-			msg = "unknown publish error"
+			msg = "未知发布错误"
 		}
-		return nil, fmt.Errorf("publish failed: %s", msg)
+		return nil, fmt.Errorf("发布失败: %s", msg)
 	}
 	if resp.Data.Result != "" {
 		var result map[string]any
@@ -254,11 +254,11 @@ func (c *Client) CreateArticle(_ context.Context, title, content string, topicID
 		ID any `json:"id"`
 	}
 	if err := c.post(base+"/articles/drafts", map[string]any{}, &draft); err != nil {
-		return nil, fmt.Errorf("create article draft: %w", err)
+		return nil, fmt.Errorf("创建文章草稿失败: %w", err)
 	}
 	draftID := fmt.Sprint(draft.ID)
 	if draftID == "" || draftID == "<nil>" {
-		return nil, fmt.Errorf("article draft created but no ID returned")
+		return nil, fmt.Errorf("文章草稿创建成功但未返回 ID")
 	}
 
 	// Step 2: PATCH draft with title, content, topics
@@ -267,14 +267,14 @@ func (c *Client) CreateArticle(_ context.Context, title, content string, topicID
 		patchBody["topics"] = topicIDs
 	}
 	if err := c.patch(base+"/articles/"+draftID+"/draft", patchBody); err != nil {
-		return nil, fmt.Errorf("update article draft: %w", err)
+		return nil, fmt.Errorf("更新文章草稿失败: %w", err)
 	}
 
 	// Step 3: PUT to publish
 	var result map[string]any
 	if err := c.put(base+"/articles/"+draftID+"/publish",
 		map[string]any{"column": nil, "commentPermission": "anyone"}, &result); err != nil {
-		return nil, fmt.Errorf("publish article: %w", err)
+		return nil, fmt.Errorf("发布文章失败: %w", err)
 	}
 	return result, nil
 }
@@ -312,7 +312,7 @@ type imageStatusResp struct {
 func (c *Client) UploadImage(ctx context.Context, filePath, source string) (*model.ImageInfo, error) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
-		return nil, fmt.Errorf("read image: %w", err)
+		return nil, fmt.Errorf("读取图片失败: %w", err)
 	}
 
 	ext := strings.ToLower(filepath.Ext(filePath))
@@ -330,14 +330,14 @@ func (c *Client) UploadImage(ctx context.Context, filePath, source string) (*mod
 	}
 	var regResp imageRegisterResp
 	if err := c.post(config.ImageAPI, regBody, &regResp); err != nil {
-		return nil, fmt.Errorf("image register: %w", err)
+		return nil, fmt.Errorf("图片注册失败: %w", err)
 	}
 	imageID := regResp.UploadFile.ImageID
 
 	// Step 2: Upload to OSS only if the image is new (state==2)
 	if regResp.UploadFile.State == 2 {
 		if err := c.ossUpload(regResp.UploadFile.ObjectKey, regResp.UploadToken, data, ct); err != nil {
-			return nil, fmt.Errorf("OSS upload: %w", err)
+			return nil, fmt.Errorf("OSS 上传失败: %w", err)
 		}
 	}
 
@@ -364,10 +364,10 @@ func (c *Client) UploadImage(ctx context.Context, filePath, source string) (*mod
 			}, nil
 		}
 		if status.Status == "failed" {
-			return nil, fmt.Errorf("image processing failed")
+			return nil, fmt.Errorf("图片处理失败")
 		}
 	}
-	return nil, fmt.Errorf("image upload timed out")
+	return nil, fmt.Errorf("图片上传超时")
 }
 
 // ossUpload performs a signed PUT to Alibaba Cloud OSS, matching Python's _upload_to_oss exactly.
@@ -399,7 +399,7 @@ func (c *Client) ossUpload(objectKey string, token imageUploadToken, data []byte
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 300 {
-		return fmt.Errorf("OSS responded %d", resp.StatusCode)
+		return fmt.Errorf("OSS 返回错误状态码 %d", resp.StatusCode)
 	}
 	return nil
 }

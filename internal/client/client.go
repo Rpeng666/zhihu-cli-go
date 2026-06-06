@@ -114,9 +114,9 @@ func (c *Client) do(req *http.Request) (*http.Response, error) {
 		return resp, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("request failed after %d attempts: %w", retryMax, err)
+		return nil, fmt.Errorf("请求失败（重试 %d 次）: %w", retryMax, err)
 	}
-	return nil, fmt.Errorf("server error after %d attempts", retryMax)
+	return nil, fmt.Errorf("服务器持续返回错误（重试 %d 次）", retryMax)
 }
 
 // get performs a GET request and decodes the JSON body into dst.
