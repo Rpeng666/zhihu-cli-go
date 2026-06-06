@@ -16,12 +16,17 @@ func RegisterExtra(root *cobra.Command) {
 }
 
 func cmdAnswerWrite() *cobra.Command {
+	var file string
 	cmd := &cobra.Command{
-		Use:   "answer-write <question_id> <内容>",
-		Short: "回答一个问题",
-		Args:  exactArgs(2),
+		Use:   "answer-write <question_id> [内容]",
+		Short: "回答一个问题（内容可用 --file 或 stdin）",
+		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
+			if err != nil {
+				return err
+			}
+			content, err := resolveContent(args, 1, file)
 			if err != nil {
 				return err
 			}
@@ -29,7 +34,7 @@ func cmdAnswerWrite() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := c.WriteAnswer(cmd.Context(), id, args[1])
+			result, err := c.WriteAnswer(cmd.Context(), id, content)
 			if err != nil {
 				return err
 			}
@@ -40,6 +45,7 @@ func cmdAnswerWrite() *cobra.Command {
 			return nil
 		},
 	}
+	cmd.Flags().StringVarP(&file, "file", "f", "", "从文件读取内容（- 表示 stdin）")
 	return cmd
 }
 

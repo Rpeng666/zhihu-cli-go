@@ -200,12 +200,17 @@ func cmdPin() *cobra.Command {
 func cmdArticle() *cobra.Command {
 	var topicIDs []string
 	var images []string
+	var file string
 
 	cmd := &cobra.Command{
-		Use:   "article <标题> <正文>",
-		Short: "发专栏文章",
-		Args:  exactArgs(2),
+		Use:   "article <标题> [正文]",
+		Short: "发专栏文章（正文可用 --file 或 stdin）",
+		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			body, err := resolveContent(args, 1, file)
+			if err != nil {
+				return err
+			}
 			c, err := newClient()
 			if err != nil {
 				return err
@@ -214,7 +219,7 @@ func cmdArticle() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := c.CreateArticle(cmd.Context(), args[0], args[1], topicIDs, imgs)
+			result, err := c.CreateArticle(cmd.Context(), args[0], body, topicIDs, imgs)
 			if err != nil {
 				return err
 			}
@@ -227,6 +232,7 @@ func cmdArticle() *cobra.Command {
 	}
 	cmd.Flags().StringArrayVarP(&topicIDs, "topic", "t", nil, "话题 ID")
 	cmd.Flags().StringArrayVarP(&images, "image", "i", nil, "图片路径")
+	cmd.Flags().StringVarP(&file, "file", "f", "", "从文件读取正文（- 表示 stdin）")
 	return cmd
 }
 
