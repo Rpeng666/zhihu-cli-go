@@ -53,7 +53,13 @@ func (c *Client) GetHotList(_ context.Context, limit int) ([]model.HotItem, erro
 	var resp struct {
 		Data []model.HotItem `json:"data"`
 	}
-	return resp.Data, c.get(url, &resp)
+	if err := c.get(url, &resp); err != nil {
+		return nil, err
+	}
+	if limit > 0 && len(resp.Data) > limit {
+		resp.Data = resp.Data[:limit]
+	}
+	return resp.Data, nil
 }
 
 // GetQuestion returns a single question by ID.
