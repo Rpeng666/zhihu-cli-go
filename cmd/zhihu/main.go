@@ -10,6 +10,28 @@ import (
 
 var version = "0.2.1"
 
+const usageTemplate = `用法:{{if .Runnable}}
+  {{.UseLine}}{{end}}{{if .HasAvailableSubCommands}}
+  {{.CommandPath}} [命令]{{end}}{{if gt (len .Aliases) 0}}
+
+别名:
+  {{.NameAndAliases}}{{end}}{{if .HasExample}}
+
+示例:
+{{.Example}}{{end}}{{if .HasAvailableSubCommands}}
+
+可用命令:{{range .Commands}}{{if (or .IsAvailableCommand (eq .Name "help"))}}
+  {{rpad .Name .NamePadding }} {{.Short}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
+
+选项:
+{{.LocalFlags.FlagUsages | trimRightSpace}}{{end}}{{if .HasAvailableInheritedFlags}}
+
+全局选项:
+{{.InheritedFlags.FlagUsages | trimRightSpace}}{{end}}{{if .HasAvailableSubCommands}}
+
+使用 "{{.CommandPath}} [命令] --help" 查看命令详情。{{end}}
+`
+
 func main() {
 	root := &cobra.Command{
 		Use:   "zhihu",
@@ -31,8 +53,18 @@ func main() {
 	commands.RegisterInteract(root)
 	commands.RegisterExtra(root)
 
-	// Override the built-in help command's English description.
+	root.SetUsageTemplate(usageTemplate)
+
+	// Override built-in help/version flag and subcommand descriptions.
+	root.InitDefaultHelpFlag()
+	root.InitDefaultVersionFlag()
 	root.InitDefaultHelpCmd()
+	if f := root.Flags().Lookup("help"); f != nil {
+		f.Usage = "显示帮助信息"
+	}
+	if f := root.Flags().Lookup("version"); f != nil {
+		f.Usage = "显示版本号"
+	}
 	if helpCmd, _, err := root.Find([]string{"help"}); err == nil && helpCmd != nil {
 		helpCmd.Short = "查看命令帮助"
 		helpCmd.Long = "查看任意命令的详细帮助信息。"
