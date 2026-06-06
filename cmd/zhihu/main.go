@@ -9,7 +9,7 @@ import (
 	"zhihu-cli-go/cmd/zhihu/commands"
 )
 
-var version = "0.2.1"
+var version = "0.2.2"
 
 const usageTemplate = `用法:{{if .Runnable}}
   {{replace .UseLine "[flags]" "[选项]"}}{{end}}{{if .HasAvailableSubCommands}}
