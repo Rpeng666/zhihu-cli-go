@@ -97,15 +97,13 @@ func cmdStatus() *cobra.Command {
 	return &cobra.Command{
 		Use:   "status",
 		Short: "查看本地登录状态（不联网）",
-		Run: func(cmd *cobra.Command, args []string) {
-			cookies, err := auth.Load()
-			if err != nil {
-				display.PrintWarning("未登录：" + err.Error())
-				os.Exit(1)
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if _, err := auth.Load(); err != nil {
+				return fmt.Errorf("未登录: %w", err)
 			}
-			_ = cookies
 			display.PrintSuccess("已登录（Cookie 有效）")
 			display.PrintInfo("配置目录: " + config.ConfigDir())
+			return nil
 		},
 	}
 }
