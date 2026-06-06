@@ -31,6 +31,13 @@ func main() {
 	commands.RegisterInteract(root)
 	commands.RegisterExtra(root)
 
+	// Override the built-in help command's English description.
+	root.InitDefaultHelpCmd()
+	if helpCmd, _, err := root.Find([]string{"help"}); err == nil && helpCmd != nil {
+		helpCmd.Short = "查看命令帮助"
+		helpCmd.Long = "查看任意命令的详细帮助信息。"
+	}
+
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
