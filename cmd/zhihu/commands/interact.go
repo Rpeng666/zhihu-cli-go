@@ -131,6 +131,7 @@ func cmdFollowUser() *cobra.Command {
 
 func cmdAsk() *cobra.Command {
 	var detail string
+	var detailFile string
 	var topicIDs []string
 	var images []string
 
@@ -139,6 +140,13 @@ func cmdAsk() *cobra.Command {
 		Short: "提问",
 		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if detailFile != "" {
+				var err error
+				detail, err = resolveContent(nil, 0, detailFile)
+				if err != nil {
+					return err
+				}
+			}
 			c, err := newClient()
 			if err != nil {
 				return err
@@ -159,6 +167,7 @@ func cmdAsk() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVarP(&detail, "detail", "d", "", "问题详情")
+	cmd.Flags().StringVar(&detailFile, "detail-file", "", "从文件读取问题详情（- 表示 stdin）")
 	cmd.Flags().StringArrayVarP(&topicIDs, "topic", "t", nil, "话题 ID（可多次指定）")
 	cmd.Flags().StringArrayVarP(&images, "image", "i", nil, "图片路径（可多次指定）")
 	return cmd
@@ -166,6 +175,7 @@ func cmdAsk() *cobra.Command {
 
 func cmdPin() *cobra.Command {
 	var content string
+	var contentFile string
 	var images []string
 
 	cmd := &cobra.Command{
@@ -173,6 +183,13 @@ func cmdPin() *cobra.Command {
 		Short: "发想法 (Pin)",
 		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if contentFile != "" {
+				var err error
+				content, err = resolveContent(nil, 0, contentFile)
+				if err != nil {
+					return err
+				}
+			}
 			c, err := newClient()
 			if err != nil {
 				return err
@@ -193,6 +210,7 @@ func cmdPin() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVarP(&content, "content", "c", "", "正文内容")
+	cmd.Flags().StringVar(&contentFile, "content-file", "", "从文件读取正文（- 表示 stdin）")
 	cmd.Flags().StringArrayVarP(&images, "image", "i", nil, "图片路径")
 	return cmd
 }
