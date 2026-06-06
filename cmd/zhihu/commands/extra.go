@@ -82,7 +82,7 @@ func cmdCollectionItems() *cobra.Command {
 						fmt.Printf("%s  [回答] %s\n   %s  %s\n\n",
 							num,
 							display.Bold(a.Question.Title),
-							display.Dim("by "+a.Author.Name),
+							display.Dim("by "+display.AuthorName(a.Author.Name)),
 							display.StatsLine("赞", display.FormatCount(a.VoteupCount)),
 						)
 					}
@@ -91,7 +91,7 @@ func cmdCollectionItems() *cobra.Command {
 						fmt.Printf("%s  [文章] %s  %s\n\n",
 							num,
 							display.Bold(item.Article.Title),
-							display.Dim("by "+item.Article.Author.Name),
+							display.Dim("by "+display.AuthorName(item.Article.Author.Name)),
 						)
 					}
 				default:

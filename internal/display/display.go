@@ -110,6 +110,14 @@ func PrintInfo(msg string) { fmt.Println(styleDim.Render("  " + msg)) }
 // PrintHint prints a hint in dim style.
 func PrintHint(msg string) { fmt.Println(styleDim.Render("→ " + msg)) }
 
+// AuthorName returns name, or "匿名用户" if empty.
+func AuthorName(name string) string {
+	if name == "" {
+		return "匿名用户"
+	}
+	return name
+}
+
 // Divider returns a horizontal rule string.
 func Divider(width int) string {
 	return styleDim.Render(strings.Repeat("─", width))

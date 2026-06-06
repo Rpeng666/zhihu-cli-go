@@ -72,7 +72,7 @@ func renderHotList(items []model.HotItem, topAnswers int) {
 			excerpt = display.Truncate(excerpt, 80)
 			fmt.Printf("   %s %s: %s\n",
 				display.Dim("▷"),
-				display.Dim(a.Author.Name),
+				display.Dim(display.AuthorName(a.Author.Name)),
 				excerpt,
 			)
 		}
@@ -109,7 +109,7 @@ func cmdFeed() *cobra.Command {
 						fmt.Printf("%s  %s\n   %s  %s\n   %s\n\n",
 							num,
 							display.Bold(a.Question.Title),
-							display.Dim("by "+a.Author.Name),
+							display.Dim("by "+display.AuthorName(a.Author.Name)),
 							display.StatsLine("赞", display.FormatCount(a.VoteupCount)),
 							display.Truncate(display.StripHTML(a.Excerpt), 100),
 						)
@@ -120,7 +120,7 @@ func cmdFeed() *cobra.Command {
 						fmt.Printf("%s  %s  %s\n   %s\n\n",
 							num,
 							display.Bold(ar.Title),
-							display.Dim("文章 by "+ar.Author.Name),
+							display.Dim("文章 by "+display.AuthorName(ar.Author.Name)),
 							display.Truncate(display.StripHTML(ar.Excerpt), 100),
 						)
 					}
@@ -172,7 +172,7 @@ func cmdFeeds() *cobra.Command {
 					a := item.Answer
 					fmt.Printf("%s  %s\n%s  %s\n\n%s\n",
 						num, display.Bold(a.Question.Title),
-						display.Dim("by "+a.Author.Name),
+						display.Dim("by "+display.AuthorName(a.Author.Name)),
 						display.StatsLine("赞", display.FormatCount(a.VoteupCount), "评论", display.FormatCount(a.CommentCount)),
 						display.StripHTML(a.Content),
 					)
@@ -182,7 +182,7 @@ func cmdFeeds() *cobra.Command {
 							fmt.Println("\n" + display.Dim("── 评论 ──"))
 							for _, cm := range comments {
 								fmt.Printf("  %s: %s\n",
-									display.Accent(cm.Author.Name),
+									display.Accent(display.AuthorName(cm.Author.Name)),
 									display.StripHTML(cm.Content),
 								)
 							}
@@ -193,7 +193,7 @@ func cmdFeeds() *cobra.Command {
 					ar := item.Article
 					fmt.Printf("%s  %s  %s\n\n%s\n%s\n",
 						num, display.Bold(ar.Title),
-						display.Dim("文章 by "+ar.Author.Name),
+						display.Dim("文章 by "+display.AuthorName(ar.Author.Name)),
 						display.StripHTML(ar.Content),
 						display.Dim(strings.Repeat("─", 60)),
 					)
@@ -244,7 +244,7 @@ func cmdSearch() *cobra.Command {
 						fmt.Printf("%s  [回答] %s\n   %s  %s\n   %s\n\n",
 							num,
 							display.Bold(r.Answer.Question.Title),
-							display.Dim("by "+r.Answer.Author.Name),
+							display.Dim("by "+display.AuthorName(r.Answer.Author.Name)),
 							display.StatsLine("赞", display.FormatCount(r.Answer.VoteupCount)),
 							display.Truncate(display.StripHTML(r.Answer.Excerpt), 100),
 						)
@@ -254,7 +254,7 @@ func cmdSearch() *cobra.Command {
 						fmt.Printf("%s  [文章] %s  %s\n   %s\n\n",
 							num,
 							display.Bold(r.Article.Title),
-							display.Dim("by "+r.Article.Author.Name),
+							display.Dim("by "+display.AuthorName(r.Article.Author.Name)),
 							display.Truncate(display.StripHTML(r.Article.Excerpt), 100),
 						)
 					}
@@ -399,7 +399,7 @@ func cmdAnswer() *cobra.Command {
 				return printJSON(a)
 			}
 			fmt.Println(display.Bold(a.Question.Title))
-			fmt.Println(display.Dim("by "+a.Author.Name))
+			fmt.Println(display.Dim("by "+display.AuthorName(a.Author.Name)))
 			fmt.Println(display.StatsLine(
 				"赞", display.FormatCount(a.VoteupCount),
 				"评论", display.FormatCount(a.CommentCount),
@@ -431,7 +431,7 @@ func cmdAnswer() *cobra.Command {
 					for i, cm := range comments {
 						fmt.Printf("%s %s: %s\n",
 							display.Dim(fmt.Sprintf("%d.", i+1)),
-							display.Accent(cm.Author.Name),
+							display.Accent(display.AuthorName(cm.Author.Name)),
 							display.StripHTML(cm.Content),
 						)
 					}
@@ -512,7 +512,7 @@ func renderTopics(topics []model.Topic) string {
 func renderAnswerRow(n int, a *model.Answer) {
 	fmt.Printf("%s  %s  %s\n   %s\n\n",
 		display.Accent(fmt.Sprintf("%2d", n)),
-		display.Bold(a.Author.Name),
+		display.Bold(display.AuthorName(a.Author.Name)),
 		display.StatsLine("赞", display.FormatCount(a.VoteupCount), "评论", display.FormatCount(a.CommentCount)),
 		display.Truncate(display.StripHTML(a.Excerpt), 100),
 	)
