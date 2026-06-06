@@ -113,14 +113,13 @@ func cmdUserArticles() *cobra.Command {
 				return err
 			}
 			var articles []model.Article
-			var err2 error
 			if all {
-				articles, err2 = c.AllUserArticles(cmd.Context(), args[0])
+				articles, err = c.AllUserArticles(cmd.Context(), args[0])
 			} else {
-				articles, _, err2 = c.GetUserArticles(cmd.Context(), args[0], 0, limit)
+				articles, _, err = c.GetUserArticles(cmd.Context(), args[0], 0, limit)
 			}
-			if err2 != nil {
-				return err2
+			if err != nil {
+				return err
 			}
 			if asJSON {
 				return printJSON(articles)
@@ -156,14 +155,13 @@ func cmdFollowers() *cobra.Command {
 				return err
 			}
 			var users []model.User
-			var err2 error
 			if all {
-				users, err2 = c.AllFollowers(cmd.Context(), args[0])
+				users, err = c.AllFollowers(cmd.Context(), args[0])
 			} else {
-				users, _, err2 = c.GetFollowers(cmd.Context(), args[0], 0, limit)
+				users, _, err = c.GetFollowers(cmd.Context(), args[0], 0, limit)
 			}
-			if err2 != nil {
-				return err2
+			if err != nil {
+				return err
 			}
 			if asJSON {
 				return printJSON(users)
@@ -196,14 +194,13 @@ func cmdFollowing() *cobra.Command {
 				return err
 			}
 			var users []model.User
-			var err2 error
 			if all {
-				users, err2 = c.AllFollowing(cmd.Context(), args[0])
+				users, err = c.AllFollowing(cmd.Context(), args[0])
 			} else {
-				users, _, err2 = c.GetFollowing(cmd.Context(), args[0], 0, limit)
+				users, _, err = c.GetFollowing(cmd.Context(), args[0], 0, limit)
 			}
-			if err2 != nil {
-				return err2
+			if err != nil {
+				return err
 			}
 			if asJSON {
 				return printJSON(users)
