@@ -38,7 +38,10 @@ var (
 // StripHTML removes HTML tags and unescapes entities.
 func StripHTML(s string) string {
 	s = reHTML.ReplaceAllString(s, "")
-	return html.UnescapeString(strings.TrimSpace(s))
+	s = html.UnescapeString(strings.TrimSpace(s))
+	// Zhihu injects this placeholder text inside <a> tags with missing/empty hrefs.
+	s = strings.ReplaceAll(s, "缺少URL，展示不友好", "")
+	return strings.TrimSpace(s)
 }
 
 // Truncate cuts s to maxLen runes, appending "…" if truncated.
