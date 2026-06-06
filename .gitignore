@@ -1,0 +1,18 @@
+# Binaries
+zhihu
+zhihu.exe
+dist/
+
+# Go build cache
+*.test
+*.out
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*~
+
+# macOS
+.DS_Store
+cookie.txt
