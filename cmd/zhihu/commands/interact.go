@@ -223,7 +223,7 @@ func cmdArticle() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "article <标题> [正文]",
 		Short: "发专栏文章（正文可用 --file 或 stdin）",
-		Args:  cobra.RangeArgs(1, 2),
+		Args:  rangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			body, err := resolveContent(args, 1, file)
 			if err != nil {

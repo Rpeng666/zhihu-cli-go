@@ -24,6 +24,16 @@ func exactArgs(n int) cobra.PositionalArgs {
 	}
 }
 
+// rangeArgs returns a cobra PositionalArgs validator with a Chinese error message.
+func rangeArgs(min, max int) cobra.PositionalArgs {
+	return func(cmd *cobra.Command, args []string) error {
+		if len(args) >= min && len(args) <= max {
+			return nil
+		}
+		return fmt.Errorf("需要 %d 到 %d 个参数，实际收到 %d 个\n用法: %s", min, max, len(args), cmd.UseLine())
+	}
+}
+
 // resolveContent returns content from args[argIdx], --file flag, or stdin (when file=="-").
 // Returns an error if no content source is provided.
 func resolveContent(args []string, argIdx int, file string) (string, error) {

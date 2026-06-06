@@ -20,7 +20,7 @@ func cmdAnswerWrite() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "answer-write <question_id> [内容]",
 		Short: "回答一个问题（内容可用 --file 或 stdin）",
-		Args:  cobra.RangeArgs(1, 2),
+		Args:  rangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
