@@ -89,9 +89,8 @@ func TestCookiesString(t *testing.T) {
 
 func TestSaveAndLoad(t *testing.T) {
 	dir := t.TempDir()
-	orig := os.Getenv("HOME")
 	t.Setenv("HOME", dir)
-	defer os.Setenv("HOME", orig)
+	t.Setenv("USERPROFILE", dir) // Windows uses USERPROFILE
 
 	// Ensure config dir is inside temp dir
 	if err := os.MkdirAll(filepath.Join(dir, ".zhihu-cli"), 0700); err != nil {
@@ -115,6 +114,7 @@ func TestSaveAndLoad(t *testing.T) {
 func TestLoadNotExist(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
+	t.Setenv("USERPROFILE", dir) // Windows uses USERPROFILE
 
 	_, err := Load()
 	if err == nil {
@@ -125,6 +125,7 @@ func TestLoadNotExist(t *testing.T) {
 func TestClear(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
+	t.Setenv("USERPROFILE", dir) // Windows uses USERPROFILE
 	_ = os.MkdirAll(filepath.Join(dir, ".zhihu-cli"), 0700)
 
 	c := &Cookies{ZC0: "z", XSRF: "x", DC0: "d"}
