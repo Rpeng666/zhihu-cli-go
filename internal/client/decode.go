@@ -81,6 +81,9 @@ func (c *Client) GetFeedDecoded(ctx context.Context, offset, limit int) ([]FeedD
 		}
 		result = append(result, d)
 	}
+	if limit > 0 && len(result) > limit {
+		result = result[:limit]
+	}
 	return result, resp.Paging.IsEnd, nil
 }
 
