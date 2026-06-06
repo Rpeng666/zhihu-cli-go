@@ -244,7 +244,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 	// 5. Render QR code
 	qr, err := qrcode.New(link, qrcode.Medium)
 	if err != nil {
-		return nil, fmt.Errorf("QR generate error: %w", err)
+		return nil, fmt.Errorf("二维码生成失败: %w", err)
 	}
 	_ = os.MkdirAll(config.ConfigDir(), 0700)
 	_ = qr.WriteFile(256, config.QRImagePath())
