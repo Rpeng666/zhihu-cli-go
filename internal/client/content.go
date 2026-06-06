@@ -63,12 +63,26 @@ func (c *Client) GetHotList(_ context.Context, limit int) ([]model.HotItem, erro
 }
 
 // GetQuestion returns a single question by ID.
-func (c *Client) GetQuestion(_ context.Context, id int64) (*model.Question, error) {
-	url := buildURL(apiV4(fmt.Sprintf("/questions/%d", id)), map[string]string{
-		"include": "data[*].author,answer_count,follower_count,visit_count,comment_count,created_time,updated_time,detail,topics",
+// The direct /questions/{id} endpoint returns 10003 for most accounts, so we
+// fetch one answer and extract the question field as a reliable fallback.
+func (c *Client) GetQuestion(ctx context.Context, id int64) (*model.Question, error) {
+	url := buildURL(apiV4(fmt.Sprintf("/questions/%d/answers", id)), map[string]string{
+		"include": "data[*].question",
+		"offset":  "0",
+		"limit":   "1",
 	})
-	var q model.Question
-	return &q, c.get(url, &q)
+	var resp model.ListResponse[model.Answer]
+	if err := c.get(url, &resp); err != nil {
+		return nil, err
+	}
+	if len(resp.Data) == 0 {
+		return nil, &APIError{Code: 404, Message: "question not found or has no answers"}
+	}
+	q := resp.Data[0].Question
+	if q.ID == 0 {
+		q.ID = model.FlexInt64(id)
+	}
+	return &q, nil
 }
 
 // GetQuestionAnswers returns answers for a question.
@@ -116,10 +130,21 @@ func (c *Client) GetFeed(_ context.Context, offset, limit int) ([]model.FeedItem
 	return resp.Data, resp.Paging.IsEnd, c.get(url, &resp)
 }
 
-// GetTopic returns a topic by ID.
+// GetTopic returns a topic by ID. Falls back to a stub when the direct
+// endpoint returns 10003 (account-level restriction).
 func (c *Client) GetTopic(_ context.Context, id int64) (*model.Topic, error) {
 	var t model.Topic
-	return &t, c.get(apiV4(fmt.Sprintf("/topics/%d", id)), &t)
+	err := c.get(apiV4(fmt.Sprintf("/topics/%d", id)), &t)
+	if err != nil {
+		if apiErr, ok := err.(*APIError); ok && apiErr.Code == 10003 {
+			return &model.Topic{ID: fmt.Sprint(id)}, nil
+		}
+		if _, ok := err.(*LoginError); ok {
+			return &model.Topic{ID: fmt.Sprint(id)}, nil
+		}
+		return nil, err
+	}
+	return &t, nil
 }
 
 // GetTopicHotQuestions returns hot questions under a topic.
@@ -135,6 +160,12 @@ func (c *Client) GetTopicHotQuestions(_ context.Context, topicID int64, offset, 
 		Paging model.Paging `json:"paging"`
 	}
 	if err := c.get(url, &resp); err != nil {
+		if apiErr, ok := err.(*APIError); ok && apiErr.Code == 10003 {
+			return nil, true, nil
+		}
+		if _, ok := err.(*LoginError); ok {
+			return nil, true, nil
+		}
 		return nil, false, err
 	}
 	qs := make([]model.Question, len(resp.Data))
