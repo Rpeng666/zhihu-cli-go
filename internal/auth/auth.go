@@ -63,7 +63,7 @@ func Load() (*Cookies, error) {
 	data, err := os.ReadFile(config.CookieFile())
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return nil, fmt.Errorf("not logged in — run 'zhihu login' first")
+			return nil, fmt.Errorf("未登录 — 请先运行 'zhihu login'")
 		}
 		return nil, err
 	}
@@ -86,10 +86,10 @@ func Load() (*Cookies, error) {
 	// Fall back to Go format: {"z_c0": ..., "_xsrf": ..., "d_c0": ...}
 	var c Cookies
 	if err := json.Unmarshal(data, &c); err != nil {
-		return nil, fmt.Errorf("malformed cookie file: %w", err)
+		return nil, fmt.Errorf("Cookie 文件格式错误: %w", err)
 	}
 	if !c.IsValid() {
-		return nil, fmt.Errorf("saved cookies are incomplete — please login again")
+		return nil, fmt.Errorf("Cookie 不完整，请重新登录")
 	}
 	return &c, nil
 }
@@ -122,7 +122,7 @@ func ParseCookieString(raw string) (*Cookies, error) {
 		}
 	}
 	if !c.IsValid() {
-		return nil, fmt.Errorf("missing required cookies (need z_c0, _xsrf, d_c0)")
+		return nil, fmt.Errorf("Cookie 中缺少必要字段（需要 z_c0、_xsrf、d_c0）")
 	}
 	return c, nil
 }
@@ -208,7 +208,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		"x-requested-with": "fetch",
 	})
 	if err != nil {
-		return nil, fmt.Errorf("QR init failed: %w", err)
+		return nil, fmt.Errorf("二维码初始化失败: %w", err)
 	}
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
@@ -220,7 +220,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		QrLink  string `json:"qr_link"`
 	}
 	if err := json.Unmarshal(body, &initData); err != nil {
-		return nil, fmt.Errorf("QR init parse error: %w", err)
+		return nil, fmt.Errorf("二维码响应解析失败: %w", err)
 	}
 	token := initData.Token
 	if token == "" {
@@ -231,7 +231,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		link = initData.QrLink
 	}
 	if token == "" || link == "" {
-		return nil, fmt.Errorf("no QR token received (response: %s)", string(body))
+		return nil, fmt.Errorf("未获取到二维码 token（响应: %s）", string(body))
 	}
 
 	if debug {
@@ -330,7 +330,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		}
 	}
 	if zc0 == "" {
-		return nil, fmt.Errorf("QR login timed out or not confirmed (z_c0 not received)")
+		return nil, fmt.Errorf("二维码登录超时或未确认（未收到 z_c0）")
 	}
 
 	cookies := &Cookies{
@@ -339,7 +339,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		DC0:  jarCookie(jar, config.BaseURL, "d_c0"),
 	}
 	if !cookies.IsValid() {
-		return nil, fmt.Errorf("confirmed but got incomplete cookies")
+		return nil, fmt.Errorf("登录确认成功但 Cookie 不完整，请重试")
 	}
 	return cookies, nil
 }
