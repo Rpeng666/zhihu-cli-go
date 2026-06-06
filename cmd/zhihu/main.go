@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"zhihu-cli-go/cmd/zhihu/commands"
@@ -11,7 +12,7 @@ import (
 var version = "0.2.1"
 
 const usageTemplate = `用法:{{if .Runnable}}
-  {{.UseLine}}{{end}}{{if .HasAvailableSubCommands}}
+  {{replace .UseLine "[flags]" "[选项]"}}{{end}}{{if .HasAvailableSubCommands}}
   {{.CommandPath}} [命令]{{end}}{{if gt (len .Aliases) 0}}
 
 别名:
@@ -54,6 +55,7 @@ func main() {
 	commands.RegisterExtra(root)
 
 	root.SetUsageTemplate(usageTemplate)
+	cobra.AddTemplateFunc("replace", strings.ReplaceAll)
 
 	// Override built-in help/version flag and subcommand descriptions.
 	root.InitDefaultHelpFlag()
