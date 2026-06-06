@@ -19,7 +19,7 @@ func cmdAnswerWrite() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "answer-write <question_id> <内容>",
 		Short: "回答一个问题",
-		Args:  cobra.ExactArgs(2),
+		Args:  exactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -49,7 +49,7 @@ func cmdCollectionItems() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "collection-items <collection_id>",
 		Short: "查看收藏夹内容",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {

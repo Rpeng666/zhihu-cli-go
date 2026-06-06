@@ -23,7 +23,7 @@ func cmdUser() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "user <url_token>",
 		Short: "用户主页",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -67,7 +67,7 @@ func cmdUserAnswers() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "user-answers <url_token>",
 		Short: "用户的回答列表",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -106,7 +106,7 @@ func cmdUserArticles() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "user-articles <url_token>",
 		Short: "用户的文章列表",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -149,7 +149,7 @@ func cmdFollowers() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "followers <url_token>",
 		Short: "用户的粉丝列表",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -189,7 +189,7 @@ func cmdFollowing() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "following <url_token>",
 		Short: "用户关注的人",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {

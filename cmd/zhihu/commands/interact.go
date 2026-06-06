@@ -33,7 +33,7 @@ func cmdVote() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "vote <answer_id>",
 		Short: "点赞答案（--neutral 取消点赞）",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -68,7 +68,7 @@ func cmdFollowQuestion() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "follow-question <question_id>",
 		Short: "关注问题（--unfollow 取关）",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -103,7 +103,7 @@ func cmdFollowUser() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "follow-user <url_token>",
 		Short: "关注用户（--unfollow 取关）",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -137,7 +137,7 @@ func cmdAsk() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "ask <标题>",
 		Short: "提问",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -171,7 +171,7 @@ func cmdPin() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pin <标题>",
 		Short: "发想法 (Pin)",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -204,7 +204,7 @@ func cmdArticle() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "article <标题> <正文>",
 		Short: "发专栏文章",
-		Args:  cobra.ExactArgs(2),
+		Args:  exactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -235,7 +235,7 @@ func cmdDeleteQuestion() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete-question <id>",
 		Short: "删除问题",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -265,7 +265,7 @@ func cmdDeletePin() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete-pin <id>",
 		Short: "删除想法",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -295,7 +295,7 @@ func cmdDeleteArticle() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete-article <id>",
 		Short: "删除文章",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {

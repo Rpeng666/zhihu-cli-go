@@ -218,7 +218,7 @@ func cmdSearch() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "search <关键词>",
 		Short: "搜索知乎内容",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := newClient()
 			if err != nil {
@@ -294,7 +294,7 @@ func cmdQuestion() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "question <id>",
 		Short: "问题详情",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -337,7 +337,7 @@ func cmdAnswers() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "answers <问题id>",
 		Short: "问题的答案列表",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -381,7 +381,7 @@ func cmdAnswer() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "answer <id>",
 		Short: "查看答案详情",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {
@@ -452,7 +452,7 @@ func cmdTopic() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "topic <id>",
 		Short: "话题详情与热门问题",
-		Args:  cobra.ExactArgs(1),
+		Args:  exactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id, err := parseID(args[0])
 			if err != nil {

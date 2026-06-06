@@ -18,7 +18,8 @@ func main() {
 
 无需浏览器，本地 Cookie 认证，支持 JSON 输出，方便接入 AI Agent。`,
 		Version:      version,
-		SilenceUsage: true,
+		SilenceUsage:  true,
+		SilenceErrors: true,
 		CompletionOptions: cobra.CompletionOptions{
 			DisableDefaultCmd: true,
 		},
