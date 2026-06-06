@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 
@@ -23,13 +24,45 @@ func (c *Client) WriteAnswer(_ context.Context, questionID int64, content string
 }
 
 // GetCollectionItems returns the answers/articles in a favorites folder.
+// The API wraps each item in a "content" envelope: {"content": {"type": "answer", ...}}.
 func (c *Client) GetCollectionItems(_ context.Context, collectionID int64, offset, limit int) ([]model.CollectionItem, bool, error) {
 	url := buildURL(apiV4(fmt.Sprintf("/collections/%d/items", collectionID)), map[string]string{
 		"offset": fmt.Sprint(offset),
 		"limit":  fmt.Sprint(limit),
 	})
-	var resp model.ListResponse[model.CollectionItem]
-	return resp.Data, resp.Paging.IsEnd, c.get(url, &resp)
+	var raw struct {
+		Data []struct {
+			Content json.RawMessage `json:"content"`
+		} `json:"data"`
+		Paging model.Paging `json:"paging"`
+	}
+	if err := c.get(url, &raw); err != nil {
+		return nil, false, err
+	}
+	result := make([]model.CollectionItem, 0, len(raw.Data))
+	for _, d := range raw.Data {
+		var typeProbe struct {
+			Type string `json:"type"`
+		}
+		if json.Unmarshal(d.Content, &typeProbe) != nil {
+			continue
+		}
+		item := model.CollectionItem{Type: typeProbe.Type}
+		switch typeProbe.Type {
+		case "answer":
+			var a model.Answer
+			if json.Unmarshal(d.Content, &a) == nil {
+				item.Answer = &a
+			}
+		case "article":
+			var ar model.Article
+			if json.Unmarshal(d.Content, &ar) == nil {
+				item.Article = &ar
+			}
+		}
+		result = append(result, item)
+	}
+	return result, raw.Paging.IsEnd, nil
 }
 
 // AllQuestionAnswers fetches every answer for a question using the paginator.
