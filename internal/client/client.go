@@ -88,10 +88,24 @@ func (c *Client) do(req *http.Request) (*http.Response, error) {
 		if err != nil {
 			continue
 		}
-		if resp.StatusCode == 401 || resp.StatusCode == 403 {
+		if resp.StatusCode == 401 {
 			body, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
-			return nil, &LoginError{fmt.Sprintf("authentication failed (%d) — run 'zhihu login' (body: %s)", resp.StatusCode, string(body))}
+			return nil, &LoginError{fmt.Sprintf("authentication failed (401) — run 'zhihu login' (body: %s)", string(body))}
+		}
+		if resp.StatusCode == 403 {
+			body, _ := io.ReadAll(resp.Body)
+			resp.Body.Close()
+			// 403 can mean auth failure (10003) or rate-limit/permission (403 PermissionDeniedException).
+			// Parse the body to surface the real message as an APIError when possible.
+			var apiErr zhihuError
+			if json.Unmarshal(body, &apiErr) == nil && apiErr.Error.Message != "" {
+				if apiErr.Error.Code == 10003 || apiErr.Error.Code == 40101 {
+					return nil, &LoginError{fmt.Sprintf("authentication failed (403) — run 'zhihu login' (body: %s)", string(body))}
+				}
+				return nil, &APIError{Code: apiErr.Error.Code, Message: apiErr.Error.Message}
+			}
+			return nil, &LoginError{fmt.Sprintf("authentication failed (403) — run 'zhihu login' (body: %s)", string(body))}
 		}
 		if resp.StatusCode >= 500 {
 			resp.Body.Close()
