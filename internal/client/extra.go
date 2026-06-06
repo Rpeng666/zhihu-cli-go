@@ -12,15 +12,22 @@ import (
 
 // WriteAnswer posts an answer to a question. content should be HTML (e.g. "<p>text</p>").
 func (c *Client) WriteAnswer(_ context.Context, questionID int64, content string) (map[string]any, error) {
-	// Wrap plain text in a paragraph tag if it doesn't look like HTML already.
 	if !strings.HasPrefix(strings.TrimSpace(content), "<") {
 		content = "<p>" + content + "</p>"
 	}
 	body := map[string]any{
-		"content": content,
+		"content":   content,
+		"anonymity": "default",
+		"reward_setting": map[string]any{
+			"can_reward": false,
+		},
 	}
 	var result map[string]any
-	return result, c.post(apiV4(fmt.Sprintf("/questions/%d/answers", questionID)), body, &result)
+	return result, c.postWithHeader(
+		apiV4(fmt.Sprintf("/questions/%d/answers", questionID)),
+		body, &result,
+		map[string]string{"x-requested-with": "fetch"},
+	)
 }
 
 // GetCollectionItems returns the answers/articles in a favorites folder.
