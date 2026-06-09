@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 	"zhihu-cli-go/cmd/zhihu/commands"
+	"zhihu-cli-go/internal/env"
 )
 
 var version = "0.2.2"
@@ -34,6 +35,8 @@ const usageTemplate = `用法:{{if .Runnable}}
 `
 
 func main() {
+	env.Load()
+
 	root := &cobra.Command{
 		Use:   "zhihu",
 		Short: "知乎命令行工具 (Go 版)",

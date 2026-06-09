@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"zhihu-cli-go/internal/config"
 	"zhihu-cli-go/internal/model"
 )
 
@@ -176,5 +177,5 @@ func (c *Client) GetTopicHotQuestions(_ context.Context, topicID int64, offset, 
 }
 
 // helper shortcuts
-func apiV3(path string) string { return "https://www.zhihu.com/api/v3" + path }
-func apiV4(path string) string { return "https://www.zhihu.com/api/v4" + path }
+func apiV3(path string) string { return config.APIV3() + path }
+func apiV4(path string) string { return config.APIV4() + path }

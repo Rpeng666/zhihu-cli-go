@@ -15,4 +15,11 @@ dist/
 
 # macOS
 .DS_Store
+
+# Credentials / local config
 cookie.txt
+.env
+
+# Test binaries
+zhihu-windows.exe
+article_draft.html

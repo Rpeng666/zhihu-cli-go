@@ -3,11 +3,20 @@ VERSION  := $(shell git describe --tags --always --dirty 2>/dev/null || echo "de
 LDFLAGS  := -ldflags "-s -w -X main.version=$(VERSION)"
 GOFLAGS  :=
 
+# Auto-detect Windows (works with GnuWin32 make on CMD/PowerShell)
+ifeq ($(OS),Windows_NT)
+  EXE := .exe
+  export GOOS=windows
+  export GOARCH=amd64
+else
+  EXE :=
+endif
+
 .PHONY: build install clean test lint cross
 
 ## build: compile for the current OS/arch
 build:
-	go build $(LDFLAGS) -o $(BINARY)$(if $(filter windows,$(GOOS)),.exe,) ./cmd/zhihu
+	go build $(LDFLAGS) -o $(BINARY)$(EXE) ./cmd/zhihu
 
 ## install: install to $GOPATH/bin
 install:

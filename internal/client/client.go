@@ -70,7 +70,7 @@ func (c *Client) do(req *http.Request) (*http.Response, error) {
 	req.Header.Set("x-xsrftoken", c.cookies.XSRF)
 	req.Header.Set("accept", "application/json, text/plain, */*")
 	req.Header.Set("accept-language", "zh-CN,zh;q=0.9,en;q=0.8")
-	req.Header.Set("referer", config.BaseURL+"/")
+	req.Header.Set("referer", config.BaseURL()+"/")
 
 	var (
 		resp *http.Response

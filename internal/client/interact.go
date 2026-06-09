@@ -71,7 +71,7 @@ func (c *Client) createContentDraft(action string) (string, error) {
 			ContentID string `json:"content_id"`
 		} `json:"data"`
 	}
-	if err := c.post(config.ContentDraftsURL, map[string]string{"action": action}, &resp); err != nil {
+	if err := c.post(config.ContentDraftsURL(), map[string]string{"action": action}, &resp); err != nil {
 		return "", fmt.Errorf("创建草稿失败: %w", err)
 	}
 	if resp.Data.ContentID == "" {
@@ -89,7 +89,7 @@ func (c *Client) contentPublish(payload map[string]any) (map[string]any, error) 
 			Result string `json:"result"`
 		} `json:"data"`
 	}
-	if err := c.postWithHeader(config.ContentPublishURL, payload, &resp, map[string]string{
+	if err := c.postWithHeader(config.ContentPublishURL(), payload, &resp, map[string]string{
 		"x-requested-with": "fetch",
 	}); err != nil {
 		return nil, err
@@ -247,7 +247,7 @@ func (c *Client) CreateArticle(_ context.Context, title, content string, topicID
 		return c.contentPublish(payload)
 	}
 
-	base := config.ZhuanlanAPI
+	base := config.ZhuanlanAPI()
 
 	// Step 1: Create draft
 	var draft struct {
@@ -329,7 +329,7 @@ func (c *Client) UploadImage(ctx context.Context, filePath, source string) (*mod
 		"source":     source,
 	}
 	var regResp imageRegisterResp
-	if err := c.post(config.ImageAPI, regBody, &regResp); err != nil {
+	if err := c.post(config.ImageAPI(), regBody, &regResp); err != nil {
 		return nil, fmt.Errorf("图片注册失败: %w", err)
 	}
 	imageID := regResp.UploadFile.ImageID
@@ -342,10 +342,10 @@ func (c *Client) UploadImage(ctx context.Context, filePath, source string) (*mod
 	}
 
 	// Step 3: Poll until image processing completes
-	for i := 0; i < config.ImagePollMax; i++ {
-		time.Sleep(time.Duration(config.ImagePollDelay) * time.Second)
+	for i := 0; i < config.ImagePollMax(); i++ {
+		time.Sleep(time.Duration(config.ImagePollDelay()) * time.Second)
 		var status imageStatusResp
-		if err := c.get(config.ImageAPI+"/"+imageID, &status); err != nil {
+		if err := c.get(config.ImageAPI()+"/"+imageID, &status); err != nil {
 			continue
 		}
 		if status.Status == "success" && status.Src != "" {

@@ -59,7 +59,12 @@ func (c *Cookies) Save() error {
 }
 
 // Load reads cookies from disk. Supports both Go format and Python format.
+// If ZHIHU_COOKIE env var is set, it is parsed directly without touching disk.
 func Load() (*Cookies, error) {
+	if raw := os.Getenv("ZHIHU_COOKIE"); raw != "" {
+		return ParseCookieString(raw)
+	}
+
 	data, err := os.ReadFile(config.CookieFile())
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -157,7 +162,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		for k, v := range extraHeaders {
 			req.Header.Set(k, v)
 		}
-		if xsrf := jarCookie(jar, config.BaseURL, "_xsrf"); xsrf != "" {
+		if xsrf := jarCookie(jar, config.BaseURL(), "_xsrf"); xsrf != "" {
 			req.Header.Set("x-xsrftoken", xsrf)
 		}
 		return client.Do(req)
@@ -175,36 +180,36 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 			req.Header.Set(k, v)
 		}
 		req.Header.Set("Content-Type", "application/json")
-		if xsrf := jarCookie(jar, config.BaseURL, "_xsrf"); xsrf != "" {
+		if xsrf := jarCookie(jar, config.BaseURL(), "_xsrf"); xsrf != "" {
 			req.Header.Set("x-xsrftoken", xsrf)
 		}
 		return client.Do(req)
 	}
 
 	// 1. GET signin page — gets initial _xsrf and d_c0
-	if resp, err := doGet(config.BaseURL+"/signin", map[string]string{
-		"Referer": config.BaseURL + "/",
+	if resp, err := doGet(config.BaseURL()+"/signin", map[string]string{
+		"Referer": config.BaseURL() + "/",
 	}); err == nil {
 		resp.Body.Close()
 	}
 
 	// 2. POST /udid — triggers d_c0 assignment
-	if resp, err := doPost(config.BaseURL+"/udid", []byte("{}"), map[string]string{
-		"Referer": config.BaseURL + "/signin",
-		"Origin":  config.BaseURL,
+	if resp, err := doPost(config.BaseURL()+"/udid", []byte("{}"), map[string]string{
+		"Referer": config.BaseURL() + "/signin",
+		"Origin":  config.BaseURL(),
 	}); err == nil {
 		resp.Body.Close()
 	}
 
 	// 3. GET captcha — needed for scan_info flow
-	if resp, err := doGet(config.APIV3+"/oauth/captcha/v2?type=captcha_sign_in", nil); err == nil {
+	if resp, err := doGet(config.APIV3()+"/oauth/captcha/v2?type=captcha_sign_in", nil); err == nil {
 		resp.Body.Close()
 	}
 
 	// 4. POST QR code init
-	resp, err := doPost(config.QRCodeAPI, []byte("{}"), map[string]string{
-		"Referer":          config.BaseURL + "/signin",
-		"Origin":           config.BaseURL,
+	resp, err := doPost(config.QRCodeAPI(), []byte("{}"), map[string]string{
+		"Referer":          config.BaseURL() + "/signin",
+		"Origin":           config.BaseURL(),
 		"x-requested-with": "fetch",
 	})
 	if err != nil {
@@ -237,7 +242,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 	if debug {
 		printFn(fmt.Sprintf("[debug] init response: %s", string(body)))
 		printFn(fmt.Sprintf("[debug] token=%s", token))
-		pollURL0 := config.QRCodeAPI + "/" + token + "/scan_info"
+		pollURL0 := config.QRCodeAPI() + "/" + token + "/scan_info"
 		printFn(fmt.Sprintf("[debug] poll URL will be: %s", pollURL0))
 	}
 
@@ -253,23 +258,23 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 	printFn("Scan with Zhihu app, then confirm on your phone...")
 
 	// 6. Poll scan_info — or fall back to user-triggered check if 403 (bot detection)
-	pollURL := config.QRCodeAPI + "/" + token + "/scan_info"
-	deadline := time.Now().Add(time.Duration(config.QRTimeout) * time.Second)
+	pollURL := config.QRCodeAPI() + "/" + token + "/scan_info"
+	deadline := time.Now().Add(time.Duration(config.QRTimeout()) * time.Second)
 	const maxConsecutive403 = 3
 	consecutive403 := 0
 
 	for time.Now().Before(deadline) {
-		time.Sleep(time.Duration(config.QRPollInterval) * time.Millisecond)
+		time.Sleep(time.Duration(config.QRPollInterval()) * time.Millisecond)
 
 		req, _ := http.NewRequest("GET", pollURL, nil)
 		for k, v := range baseHeaders {
 			req.Header.Set(k, v)
 		}
-		req.Header.Set("Referer", config.BaseURL+"/signin?next=%2F")
+		req.Header.Set("Referer", config.BaseURL()+"/signin?next=%2F")
 		req.Header.Set("Accept", "*/*")
 		req.Header.Set("x-requested-with", "fetch")
 		req.Header.Set("x-zse-93", "101_3_3.0")
-		if xsrf := jarCookie(jar, config.BaseURL, "_xsrf"); xsrf != "" {
+		if xsrf := jarCookie(jar, config.BaseURL(), "_xsrf"); xsrf != "" {
 			req.Header.Set("x-xsrftoken", xsrf)
 		}
 
@@ -288,7 +293,7 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 		}
 
 		// Always check the jar first — z_c0 may arrive via Set-Cookie even on a 403
-		if jarCookie(jar, config.BaseURL, "z_c0") != "" {
+		if jarCookie(jar, config.BaseURL(), "z_c0") != "" {
 			break
 		}
 
@@ -315,18 +320,18 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 			_ = json.Unmarshal(pollBody, &info)
 		}
 
-		if confirmed := isLoginConfirmed(jar, config.BaseURL, info); confirmed {
+		if confirmed := isLoginConfirmed(jar, config.BaseURL(), info); confirmed {
 			break
 		}
 	}
 
 	// 7. Verify z_c0 obtained
-	zc0 := jarCookie(jar, config.BaseURL, "z_c0")
+	zc0 := jarCookie(jar, config.BaseURL(), "z_c0")
 	if zc0 == "" {
 		// One last attempt: fetch /api/v4/me to trigger cookie delivery
-		if resp, err := doGet(config.APIV4+"/me", nil); err == nil {
+		if resp, err := doGet(config.APIV4()+"/me", nil); err == nil {
 			resp.Body.Close()
-			zc0 = jarCookie(jar, config.BaseURL, "z_c0")
+			zc0 = jarCookie(jar, config.BaseURL(), "z_c0")
 		}
 	}
 	if zc0 == "" {
@@ -335,8 +340,8 @@ func qrLogin(printFn func(string), debug bool) (*Cookies, error) {
 
 	cookies := &Cookies{
 		ZC0:  zc0,
-		XSRF: jarCookie(jar, config.BaseURL, "_xsrf"),
-		DC0:  jarCookie(jar, config.BaseURL, "d_c0"),
+		XSRF: jarCookie(jar, config.BaseURL(), "_xsrf"),
+		DC0:  jarCookie(jar, config.BaseURL(), "d_c0"),
 	}
 	if !cookies.IsValid() {
 		return nil, fmt.Errorf("登录确认成功但 Cookie 不完整，请重试")
