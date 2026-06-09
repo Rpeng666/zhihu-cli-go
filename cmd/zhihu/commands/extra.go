@@ -34,7 +34,7 @@ func cmdAnswerWrite() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := c.WriteAnswer(cmd.Context(), id, content)
+			result, err := c.WriteAnswer(cmd.Context(), id, withSignature(content))
 			if err != nil {
 				return err
 			}

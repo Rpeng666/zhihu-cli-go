@@ -34,7 +34,11 @@ func rangeArgs(min, max int) cobra.PositionalArgs {
 	}
 }
 
-// resolveContent returns content from args[argIdx], --file flag, or stdin (when file=="-").
+// withSignature appends a zhihu-cli-go attribution footer to content.
+func withSignature(content string) string {
+	const sig = `<p><br/><small>发布自 <a href="https://github.com/rpeng666/zhihu-cli-go">zhihu-cli-go</a></small></p>`
+	return content + "\n" + sig
+}
 // Returns an error if no content source is provided.
 func resolveContent(args []string, argIdx int, file string) (string, error) {
 	if file != "" {

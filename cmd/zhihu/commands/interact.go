@@ -198,7 +198,7 @@ func cmdPin() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := c.CreatePin(cmd.Context(), args[0], content, imgs)
+			result, err := c.CreatePin(cmd.Context(), args[0], withSignature(content), imgs)
 			if err != nil {
 				return err
 			}
@@ -237,7 +237,7 @@ func cmdArticle() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			result, err := c.CreateArticle(cmd.Context(), args[0], body, topicIDs, imgs)
+			result, err := c.CreateArticle(cmd.Context(), args[0], withSignature(body), topicIDs, imgs)
 			if err != nil {
 				return err
 			}
