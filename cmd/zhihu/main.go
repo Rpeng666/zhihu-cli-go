@@ -56,6 +56,7 @@ func main() {
 	commands.RegisterUser(root)
 	commands.RegisterInteract(root)
 	commands.RegisterExtra(root)
+	commands.RegisterExport(root)
 
 	root.SetUsageTemplate(usageTemplate)
 	cobra.AddTemplateFunc("replace", strings.ReplaceAll)

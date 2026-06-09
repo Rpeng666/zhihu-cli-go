@@ -111,3 +111,19 @@ func (c *Client) AllFollowing(ctx context.Context, urlToken string) ([]model.Use
 	}
 	return paginate.All(ctx, fetch, 20, 0)
 }
+
+// AllCollections fetches every favorites folder of the authenticated user.
+func (c *Client) AllCollections(ctx context.Context) ([]model.Collection, error) {
+	fetch := func(ctx context.Context, offset, limit int) ([]model.Collection, bool, error) {
+		return c.GetCollections(ctx, offset, limit)
+	}
+	return paginate.All(ctx, fetch, 20, 0)
+}
+
+// AllCollectionItems fetches every item inside a favorites folder.
+func (c *Client) AllCollectionItems(ctx context.Context, collectionID int64) ([]model.CollectionItem, error) {
+	fetch := func(ctx context.Context, offset, limit int) ([]model.CollectionItem, bool, error) {
+		return c.GetCollectionItems(ctx, collectionID, offset, limit)
+	}
+	return paginate.All(ctx, fetch, 20, 0)
+}

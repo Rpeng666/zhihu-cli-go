@@ -23,3 +23,10 @@ cookie.txt
 # Test binaries
 zhihu-windows.exe
 article_draft.html
+article_claude_workflow.html
+
+# Local exports
+collections/
+collections_test/
+collections_test2/
+collections_v2/
