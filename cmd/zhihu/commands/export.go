@@ -22,21 +22,26 @@ func RegisterExport(root *cobra.Command) {
 func cmdExportCollections() *cobra.Command {
 	var output string
 	var format string
+	var toStdout bool
 
 	cmd := &cobra.Command{
 		Use:   "export-collections",
-		Short: "导出全部收藏夹到本地文件",
-		Long: `遍历所有收藏夹，每篇文章/回答导出为独立 Markdown 文件。
+		Short: "导出全部收藏夹到本地文件（或 --stdout 输出全量 JSON）",
+		Long: `递归收藏夹，每篇文章/回答导出为独立 Markdown/JSON 文件。
 
 目录结构：
-  <output>/
-    <收藏夹名>/
+  <output>/    
+    <收藏夹名>/    
       001_文章标题.md
       002_问题标题.md
       ...
 
-使用 --format json 导出为 JSON 格式。`,
+使用 --format json 导出为 JSON。使用 --stdout 将全量 JSON 直接打到
+标准输出（便于脚本 / AI Agent / 数据管道消费，绕开文件名合法性限制）。`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if toStdout {
+				return exportCollectionsJSON(cmd)
+			}
 			if err := os.MkdirAll(output, 0755); err != nil {
 				return fmt.Errorf("创建输出目录失败: %w", err)
 			}
@@ -92,6 +97,7 @@ func cmdExportCollections() *cobra.Command {
 
 	cmd.Flags().StringVarP(&output, "output", "o", "./collections", "输出目录")
 	cmd.Flags().StringVar(&format, "format", "markdown", "输出格式：markdown 或 json")
+	cmd.Flags().BoolVar(&toStdout, "stdout", false, "全量 JSON 输出到 stdout（跳过写文件）")
 	return cmd
 }
 
@@ -182,4 +188,37 @@ func sanitizeFilename(name string) string {
 		s = s[:80]
 	}
 	return s
+}
+
+// exportCollectionsJSON 把所有收藏夹全量 JSON 输出到 stdout（绕开文件名合法性）。
+type collectionExport struct {
+	ID      int64               `json:"id"`
+	Title   string              `json:"title"`
+	Items   []model.CollectionItem `json:"items"`
+}
+
+func exportCollectionsJSON(cmd *cobra.Command) error {
+	c, err := newClient()
+	if err != nil {
+		return err
+	}
+	cols, err := c.AllCollections(cmd.Context())
+	if err != nil {
+		return fmt.Errorf("获取收藏夹失败: %w", err)
+	}
+	result := make([]collectionExport, 0, len(cols))
+	for _, col := range cols {
+		items, err := c.AllCollectionItems(cmd.Context(), col.ID.Int64())
+		if err != nil {
+			return fmt.Errorf("获取收藏夹 %q 失败: %w", col.Title, err)
+		}
+		result = append(result, collectionExport{
+			ID:    col.ID.Int64(),
+			Title: col.Title,
+			Items: items,
+		})
+	}
+	enc := json.NewEncoder(cmd.OutOrStdout())
+	enc.SetEscapeHTML(false)
+	return enc.Encode(result)
 }
